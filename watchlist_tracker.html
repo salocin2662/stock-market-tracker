@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Defense, Infrastructure & SpaceX Ecosystem Watchlist</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --high: #2ea043;
+      --high-bg: rgba(46, 160, 67, 0.1);
+      --med: #1f6feb;
+      --med-bg: rgba(31, 111, 235, 0.1);
+      --stable: #6e7681;
+      --stable-bg: rgba(110, 118, 129, 0.1);
+      --core: #388bfd;
+      --core-bg: rgba(56, 139, 253, 0.1);
+      --watch: #d29922;
+      --watch-bg: rgba(210, 153, 34, 0.1);
+      --up: #2ea043;
+      --down: #f85149;
+      --flat: #8b949e;
+      --pnl-pos: #2ea043;
+      --pnl-neg: #f85149;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 { font-size: 1.3rem; font-weight: 600; }
+    .header h1 span { color: var(--text-muted); font-weight: 400; font-size: 0.9rem; }
+    .controls { display: flex; align-items: center; gap: 12px; }
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: var(--border); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #last-updated { font-size: 0.78rem; color: var(--text-muted); }
+    .meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 20px; }
+    .section { background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; overflow: hidden; }
+    .section-header {
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .portfolio-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 20px;
+      padding: 16px 20px;
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .portfolio-stat { display: flex; flex-direction: column; gap: 2px; }
+    .portfolio-stat .label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .portfolio-stat .value { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .portfolio-stat .value.pos { color: var(--pnl-pos); }
+    .portfolio-stat .value.neg { color: var(--pnl-neg); }
+    .portfolio-stat .value.neu { color: var(--text-muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th {
+      text-align: left;
+      padding: 8px 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 8px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .ticker { font-weight: 600; }
+    .exchange { color: var(--text-muted); font-size: 0.75rem; }
+    .price { font-variant-numeric: tabular-nums; text-align: right; }
+    .price.up { color: var(--up); }
+    .price.down { color: var(--down); }
+    .price.flat { color: var(--flat); }
+    .pnl { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+    .pnl.pos { color: var(--pnl-pos); }
+    .pnl.neg { color: var(--pnl-neg); }
+    .pnl.neu { color: var(--flat); }
+    .zone {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .zone-HIGH { background: var(--high-bg); color: var(--high); }
+    .zone-MED { background: var(--med-bg); color: var(--med); }
+    .zone-STABLE { background: var(--stable-bg); color: var(--stable); }
+    .zone-CORE { background: var(--core-bg); color: var(--core); }
+    .zone-WATCH { background: var(--watch-bg); color: var(--watch); }
+    .notes {
+      max-width: 260px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      white-space: normal;
+      line-height: 1.4;
+    }
+    .input-cell { padding: 4px 8px; }
+    input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 0.82rem;
+      width: 80px;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]:focus { outline: none; border-color: var(--med); }
+    input[type="number"].shares-input { width: 56px; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.75rem; margin-bottom: 20px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .loading-overlay { position: fixed; inset: 0; background: rgba(13,17,23,0.85); display: flex; align-items: center; justify-content: center; z-index: 100; font-size: 0.9rem; color: var(--text-muted); }
+    .private-badge { color: var(--watch); font-size: 0.72rem; border: 1px solid var(--watch); padding: 1px 5px; border-radius: 3px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--card); border: 1px solid var(--border); padding: 10px 16px; border-radius: 6px; font-size: 0.82rem; color: var(--text); z-index: 200; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    .entry-badge { display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 0.68rem; font-weight: 700; margin-right: 4px; }
+    .entry-GOOD { background: var(--high-bg); color: var(--high); border: 1px solid var(--high); }
+    .entry-WAIT { background: var(--watch-bg); color: var(--watch); border: 1px solid var(--watch); }
+    .entry-HOLD { background: rgba(139,148,158,0.1); color: var(--flat); border: 1px solid var(--flat); }
+    .position-owned { background: rgba(46,160,67,0.15); border: 1px solid rgba(46,160,67,0.4); border-radius: 4px; padding: 1px 5px; font-size: 0.68rem; font-weight: 700; color: var(--high); margin-right: 4px; }
+    .section-owned { background: rgba(46,160,67,0.08); }
+    .section-owned .section-header { color: var(--high); }
+    @media (max-width: 768px) { body { padding: 12px; } table { font-size: 0.78rem; } th, td { padding: 6px 8px; } .notes { display: none; } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Watchlist Tracker 🦞 <span>Defense, Infrastructure & SpaceX</span></h1>
+    <div id="last-updated">Last updated: — | Research: Entry Points Research (2026-06-14)</div>
+  </div>
+  <div class="controls">
+    <button id="refresh-btn" onclick="refreshPrices()">↻ Refresh Prices</button>
+  </div>
+</div>
+
+<div class="meta">
+  💡 Prices via Yahoo Finance — requires the local proxy running. <strong>First time?</strong> Open a terminal and run: <code style="background:#1f2937;padding:2px 6px;border-radius:4px">node C:\Users\user\Desktop\Investments\yahoo-proxy.js</code> Then click Refresh Prices.
+  &nbsp;|&nbsp; <strong>Entry Signal Legend:</strong> <span class="entry-badge entry-GOOD">✅ GOOD ENTRY</span> Within 5% of support + 20%+ upside &nbsp;|&nbsp; <span class="entry-badge entry-WAIT">⏳ PATIENT WAIT</span> Pullback needed &nbsp;|&nbsp; <span class="entry-badge entry-HOLD">⏸️ HOLD</span> At 52W high / extended &nbsp;|&nbsp; <span class="position-owned">● OWNED</span> = Position held
+</div>
+
+<div id="portfolio-banner" class="portfolio-banner" style="display:none">
+  <div class="portfolio-stat">
+    <span class="label">Total Invested</span>
+    <span class="value neu" id="stat-invested">—</span>
+  </div>
+  <div class="portfolio-stat">
+    <span class="label">Current Value</span>
+    <span class="value neu" id="stat-current">—</span>
+  </div>
+  <div class="portfolio-stat">
+    <span class="label">Unrealized P&L</span>
+    <span class="value" id="stat-pnl">—</span>
+  </div>
+  <div class="portfolio-stat">
+    <span class="label">Return</span>
+    <span class="value" id="stat-return">—</span>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--high)"></div><span class="zone zone-HIGH">HIGH</span> Structural multi-year thesis, strong contract momentum</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--med)"></div><span class="zone zone-MED">MED</span> Valid thesis, some execution or valuation risk</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--stable)"></div><span class="zone zone-STABLE">STABLE</span> Core holding characteristics, lower return, income</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--core)"></div><span class="zone zone-CORE">CORE</span> Long-term hold, maximum stability, dividend</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--watch)"></div><span class="zone zone-WATCH">WATCH</span> Access-limited, speculative, or tracking-only</div>
+</div>
+
+<div id="sections"></div>
+<div id="loading" class="loading-overlay" style="display:none">Fetching live prices…</div>
+<div id="toast" class="toast"></div>
+
+<script>
+// ─── Watchlist Data ────────────────────────────────────────────────────────────
+// Entry signal: "good" = within 5% of support + 20%+ upside | "wait" = pullback needed | "hold" = at 52W high / extended | null = not rated
+const WATCHLIST = {
+  "🦅 US Defense & Drone Plays": {
+    "Pure-Play Drones": [
+      { ticker: "AVAV",   exchange: "NASDAQ",    zone: "HIGH",   entry: "wait",  notes: "✅ GOOD ENTRY at $152–155 | Support: $152.88 (3x bounces) | PT: $318–383 (Strong Buy) | 309% run Apr–Oct 2025, pulled back to $170. 11.6% above support. 145% upside to 52W high ($417.86). Switchblade, LASSO win, 1,200 units/mo." },
+      { ticker: "KTOS",   exchange: "NASDAQ",    zone: "HIGH",   entry: null,   notes: "⚠️ NO SUPPORT FLOOR — falling knife | $2.01B backlog | PT: $85–103 | 57% off 52W high ($134). No defined support zones detected. Wait for 3+ weeks consolidation before buying. Jefferies cut PT to $85 on guidance concerns." },
+      { ticker: "PLTR",   exchange: "NYSE",      zone: "HIGH",   entry: "good",  notes: "✅ GOOD ENTRY — ON SUPPORT (1.4% above) | Support: $126.23 (2x bounces) | PT: $135–160+ | Congress Cisneros & Khanna (House Armed Svcs) heavily bought Q4 2025. 62% upside to 52W high ($207.52). AI drone thesis. Enter $127–130, stop below $122." },
+      { ticker: "TXT",    exchange: "NYSE",      zone: "STABLE", entry: "wait",  notes: "Above 20W MA, bullish | Support: $80.35 (3x bounces) | PT: ~$100+ | 9.4% below 52W high ($101.57). Classic dividend defense name. Accumulate on pullbacks to $80–83." },
+      { ticker: "PSN",    exchange: "NYSE",      zone: "STABLE", entry: "wait",  notes: "Near 52W low ($48.23) at $56.70 | Support: $49.38 (2x bounces) — 14.8% below | PT: ~$85+ | 102% upside to 52W high ($114.68). EW/counter-UAS, underfollowed, dividend. Watch for test of $49–50 — risk it breaks below $48." },
+    ],
+    "Defense Primes": [
+      { ticker: "LMT",    exchange: "NYSE",      zone: "CORE",   entry: "wait",  notes: "22% off 52W high ($692) | Support: $419.70 (3x), $443.41 (2x) | PT: $650–700+ | Jefferies noted institutional buying on weakness. Entry bands: $510–520 (first), $460–480 (deeper). Long-term dividend hold." },
+      { ticker: "RTX",    exchange: "NYSE",      zone: "CORE",   entry: "wait",  notes: "14.5% off 52W high ($214.50) | Support: $166.74 (2x bounces) | PT: $210–230+ | Sen. Mullin bought $15K–50K late 2025 before Middle East escalation. Watch $166–170 zone — would be 27-29% upside back to $214." },
+      { ticker: "DRS",    exchange: "NASDAQ",    zone: "WATCH",  entry: "hold",  notes: "⏸️ AT 52W HIGH this week ($50.59) | Support: $28.29 (2x bounces) | Only 4.2% upside to 52W high. Strong uptrend. Wait for pullback to $43–45 (20W MA support) before entering." },
+    ]
+  },
+  "🌏 International Defense Plays": {
+    "European Defense (ADRs / Foreign)": [
+      { ticker: "RHM.DE", exchange: "Xetra",     zone: "HIGH",   entry: "wait",  notes: "✅ HIGH-UPSIDE VALUE | At 52W low (€1,120) | PT: €1,500–1,800+ | 62.8% upside to €1,962.50 52W high. European rearmament thesis intact. Buy €1,120–1,150, stop below €1,080." },
+      { ticker: "BAESY",  exchange: "OTCQX",    zone: "HIGH",   entry: "good",  notes: "✅ GOOD ENTRY — AT SUPPORT (1.2% below) | Support: $103.50 (strong) | PT: $115–125+ | UK naval, F-35 sustainment. 20.6% upside to 52W high ($123.25). Enter $101–103, stop below $99." },
+      { ticker: "HO.PA",  exchange: "Paris",    zone: "MED",    entry: null,   notes: "At support €234.12 (0.25% below) | PT: €260–280+ | Only 15.5% upside to 52W high — just misses 20% threshold. Radar/electronics, +14.3% def growth, 5.47% FCF. Long-term hold, not a high-upside swing entry." },
+    ],
+    "Israeli Defense": [
+      { ticker: "ESLT",   exchange: "NASDAQ",    zone: "MED",    entry: "wait",  notes: "+60% YTD, BofA Buy, PT: $900+ | Not a pullback entry — above 20W MA in strong uptrend. Support $800 zone. Wait for retraces to $800–820 before adding." },
+    ],
+    "Asian Defense (US ADRs / ETF)": [
+      { ticker: "KWHIY",  exchange: "OTCMKTS",  zone: "WATCH",  entry: "good",  notes: "✅ GOOD ENTRY — ON SUPPORT | Support: $7.20 (at) | 29.8% upside to 52W high ($9.36). Japan defense budget surge. Below MA20 (bearish), oversold from $9.36 to $7.21. Enter $7.00–7.20, stop below $6.50. Target $8.50–9.00." },
+      { ticker: "IHICY",  exchange: "OTCMKTS",  zone: "WATCH",  entry: null,   notes: "⚠️ EXTREME CAUTION — at 52W low, trading BELOW support zones ($17.63 and up) | 112% upside to 52W high ($32.52) if re-rates. Japan space/defense momentum is real but price is in breakdown. Do NOT enter blindly — watch for 2+ weeks consolidation above $17 before buying." },
+      { ticker: "MHIYY",  exchange: "OTCMKTS",  zone: "WATCH",  entry: null,   notes: "Japan defense champion — Mitsubishi Heavy Industries. Thin coverage, OTCMKTS. Track only unless you have a specific entry thesis." },
+      { ticker: "KDEF",   exchange: "NYSE",      zone: "MED",    entry: "wait",  notes: "7.8% below $41.46 support | PT: N/A | 36% upside to 52W high ($64.75). Korean defense exposure, liquid US ETF access. Watch for $41–42 test — that would be a high-upside entry." },
+    ]
+  },
+  "⚡ Power Grid Infrastructure": {
+    "US Grid Equipment": [
+      { ticker: "GEV",    exchange: "NYSE",      zone: "HIGH",   entry: "wait",  notes: "Extended (30% above $658 support) | PT: $1,044–1,424 (median ~$1,250) | Massive run $487→$1,149. Grid infrastructure boom thesis intact. Accumulate on pullbacks to $800–850." },
+      { ticker: "ETN",    exchange: "NYSE",      zone: "HIGH",   entry: "wait",  notes: "⚠️ CLOSE TO QUALIFYING (5.7% above $369 support) | PT: $420–450+ | Switchgear, data center power, dividend. Set limit buy at $368 — would become ✅ GOOD ENTRY with 15–21% upside to analyst PT." },
+      { ticker: "PWR",    exchange: "NYSE",      zone: "MED",    entry: "wait",  notes: "46% above nearest support | PT: $750–850+ | Powerful uptrend. Turnkey transmission line construction. Accumulate on pullbacks to $650–670." },
+      { ticker: "ESE",    exchange: "NYSE",      zone: "MED",    entry: "wait",  notes: "6.9% above $292 support (close to qualifying) | PT: $340–360+ | 4.2% upside to 52W high — just misses 20% threshold. Transformer testing, grid diagnostics. Monitor for dip to $290–295 for ✅ entry." },
+    ],
+    "ETFs": [
+      { ticker: "DRNZ",   exchange: "NYSE",      zone: "MED",    entry: "wait",  notes: "⚠️ CLOSE TO QUALIFYING (6% above $23 support) | Exactly 20% upside to $29.35 52W high. Diversified drone exposure. Set limit buy at $22.50–23 — would be ✅ GOOD ENTRY." },
+      { ticker: "UAV",    exchange: "NYSE",      zone: "MED",    entry: "wait",  notes: "Concentrated drone ETF. Set limit buy at $260–263 (5.3% above $265 support) — would be ✅ GOOD ENTRY." },
+      { ticker: "ITA",    exchange: "NYSE",      zone: "CORE",   entry: "wait",  notes: "5.3% above $222 support | Support: $222 (2x), $216 (4x), $209, $206 (4x) | 4.3% upside to 52W high. Broad stable defense exposure, 0.42% fee. Set limit buy at $218–220." },
+      { ticker: "XAR",    exchange: "NYSE",      zone: "CORE",   entry: "wait",  notes: "5.3% above $265 support | Support: $265 (2x), $256, $250, $241, $230 | 4.6% upside to 52W high. Sector-focused, 0.35% fee. Set limit buy at $260–263." },
+    ]
+  },
+  "🚀 SpaceX Ecosystem": {
+    "SpaceX Subsidiary / Direct Exposure": [
+      { ticker: "GILT",   exchange: "NASDAQ",    zone: "HIGH",   entry: "wait",  notes: "✅ PATIENT WAIT | Support: $5.13 (4x), $4.92 (6x), $4.54 (10x bounces) | PT: $18–20 (Strong Buy) | Wholly-owned SpaceX subsidiary — VSAT terminals, satellite ground infrastructure. Wait for pullback to $12.50–13.50. 27–33% upside to analyst PT from $15." },
+    ],
+    "Chip / Semiconductor Suppliers": [
+      { ticker: "STM",    exchange: "NYSE",      zone: "WATCH",  entry: "hold",  notes: "⏸️ AT 52W HIGH — up 252% from Nov 2025 low ($21.97) | 10-yr SpaceX partnership, custom Starlink chips, space revenue targeting $3B+ by 2028. HOLD only — do not buy here. Wait for pullback to $65–70." },
+    ],
+    "Satellite Launch Customers": [
+      { ticker: "IRDM",   exchange: "NASDAQ",    zone: "MED",    entry: "wait",  notes: "195% from Nov 2025 lows | PT: $37–50 avg | SpaceX launched all 75 Iridium NEXT satellites. Above 20W MA, strong momentum, 9.4% below 52W high ($51.78). Accumulate on pullbacks to $40–42." },
+      { ticker: "SGSXY",  exchange: "OTCMKTS",  zone: "MED",    entry: null,   notes: "SES uses SpaceX for O3b mPOWER and other missions; Starlink partnership. OTCMKTS — thin liquidity. Track only." },
+      { ticker: "ASTS",   exchange: "NASDAQ",    zone: "WATCH",  entry: null,   notes: "⚠️ PRE-REVENUE SPEC | 29% off Jan 2026 highs ($115→$82). Direct-to-cell satellite, SpaceX launch partner. High risk — size small. Support zones far below ($18, $12) — irrelevant at current price. Separate thesis." },
+    ],
+    "Space Ecosystem / Competing Operators": [
+      { ticker: "RKLB",   exchange: "NASDAQ",    zone: "MED",    entry: "wait",  notes: "241% from Jun 2025 lows ($30.04) | PT: $60–150 (median ~$90), 10 of 15 analysts Buy | SpaceX competitor + customer. Do NOT chase at $102.39. Wait for $85–90 (near 20W MA) to re-enter." },
+      { ticker: "RDW",    exchange: "NYSE",      zone: "WATCH",  entry: "wait",  notes: "+62.5% upside to 52W high ($24.57) | Space infrastructure — ISS modules, 3D printing, supplier to SpaceX ecosystem. Watch for $11–12 pullback before entering. High-speculative." },
+    ],
+    "Defense-Industrial Suppliers": [
+      { ticker: "HON",    exchange: "NYSE",      zone: "STABLE", entry: "wait",  notes: "⚠️ CLOSEST TO QUALIFYING in SpaceX group | Support: $203.71 (25x touches! rock-solid) | PT: $249–260+ | 10.7% upside to 52W high ($243.97). Avionics/IMU sensors for Falcon/Dragon. Large-cap dividend. Strong support buy at $200–205, stop below $195." },
+      { ticker: "LHX",    exchange: "NYSE",      zone: "STABLE", entry: "wait",  notes: "16% off 52W high ($366.61) | Support: $217.47 (14x touches!) | PT: $350–400+ | 19.1% upside to 52W high — just misses 20% threshold. Space communications payloads for NASA/SpaceX. Accumulate at $290–300." },
+    ]
+  },
+  "🏠 Portfolio Holdings": {
+    "Owned Positions": [
+      { ticker: "REA",    exchange: "AMEX",      zone: "HIGH",   entry: "wait",  notes: "Rare Earths Americas — US critical minerals explorer advancing high-grade heavy REE projects. IPO'd at $19. Analyst PT range $25–34 (67% Strong Buy / 33% Buy). Entry at $17.47 is 42% below PT low. 52W range $13.50–$30.02. US rare earth supply chain play — strategic metals thesis." },
+      { ticker: "GILT",   exchange: "NASDAQ",    zone: "HIGH",   entry: "wait",  notes: "✅ PATIENT WAIT | Support: $5.13 (4x), $4.92 (6x), $4.54 (10x bounces) | PT: $18–20 (Strong Buy) | Wholly-owned SpaceX subsidiary — VSAT terminals, satellite ground infrastructure. Wait for pullback to $12.50–13.50." },
+      { ticker: "DRS",    exchange: "NASDAQ",    zone: "WATCH",  entry: "hold",  notes: "⏸️ AT 52W HIGH this week ($50.59) | Support: $28.29 (2x bounces) | Only 4.2% upside to 52W high. Strong uptrend. Wait for pullback to $43–45 (20W MA support) before adding." },
+    ]
+  },
+  "🔴 Pre-IPO Watch": {
+    "Pre-IPO": [
+      { ticker: null,     exchange: "Private",   zone: "HIGH",   entry: null,   notes: "Anduril Industries — $61B valuation (May 2026), ~2027 IPO target. Pre-IPO secondary via Nasdaq Private Market. Position size accordingly — private market, illiquid.", private: true },
+    ]
+  }
+};
+
+// ─── Local Storage ────────────────────────────────────────────────────────────
+const STORAGE_KEY = "watchl…s_v1";
+
+function loadEntries() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch { return {}; }
+}
+
+function saveEntries(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// ─── Entry Badge Builder ───────────────────────────────────────────────────────
+function entryBadge(entry) {
+  if (entry === "good") return '<span class="entry-badge entry-GOOD">✅</span>';
+  if (entry === "wait") return '<span class="entry-badge entry-WAIT">⏳</span>';
+  if (entry === "hold") return '<span class="entry-badge entry-HOLD">⏸</span>';
+  return '';
+}
+
+// ─── HTML Builder ─────────────────────────────────────────────────────────────
+function buildRows(items, sectionClass) {
+  const stored = loadEntries();
+  return items.map(item => {
+    const hasShares = stored[item.ticker]?.shares > 0;
+    const rowClass = hasShares && sectionClass ? sectionClass : '';
+    if (item.private) {
+      return `
+        <tr data-ticker="" class="${rowClass}">
+          <td class="ticker"><span class="private-badge">ANDURL</span></td>
+          <td class="exchange">Private</td>
+          <td class="price flat">—</td>
+          <td class="pnl neu">—</td>
+          <td class="input-cell"><input type="number" class="shares-input" placeholder="#" onchange="saveEntry('','shares',this.value)" value="${stored['']?.shares||''}"></td>
+          <td class="input-cell"><input type="number" placeholder="Entry"  onchange="saveEntry('','entry',this.value)" value="${stored['']?.entry||''}"></td>
+          <td class="input-cell"><input type="number" placeholder="Target" onchange="saveEntry('','target',this.value)" value="${stored['']?.target||''}"></td>
+          <td class="input-cell"><input type="number" placeholder="Stop"  onchange="saveEntry('','stop',this.value)" value="${stored['']?.stop||''}"></td>
+          <td><span class="zone zone-${item.zone}">${item.zone}</span></td>
+          <td class="notes" title="${item.notes}">${item.notes}</td>
+        </tr>`;
+    }
+    const badge = entryBadge(item.entry);
+    const ownedBadge = hasShares ? '<span class="position-owned">● OWNED</span>' : '';
+    return `
+      <tr data-ticker="${item.ticker}" class="${rowClass}">
+        <td class="ticker">${item.ticker}</td>
+        <td class="exchange">${item.exchange}</td>
+        <td class="price" data-price="${item.ticker}">…</td>
+        <td class="pnl" data-pnl="${item.ticker}">—</td>
+        <td class="input-cell"><input type="number" class="shares-input" placeholder="#" onchange="saveEntry('${item.ticker}','shares',this.value)" value="${stored[item.ticker]?.shares||''}"></td>
+        <td class="input-cell"><input type="number" placeholder="Entry"  onchange="saveEntry('${item.ticker}','entry',this.value)" value="${stored[item.ticker]?.entry||''}"></td>
+        <td class="input-cell"><input type="number" placeholder="Target" onchange="saveEntry('${item.ticker}','target',this.value)" value="${stored[item.ticker]?.target||''}"></td>
+        <td class="input-cell"><input type="number" placeholder="Stop"  onchange="saveEntry('${item.ticker}','stop',this.value)" value="${stored[item.ticker]?.stop||''}"></td>
+        <td><span class="zone zone-${item.zone}">${item.zone}</span></td>
+        <td class="notes" title="${item.notes}">${ownedBadge}${badge}${item.notes}</td>
+      </tr>`;
+  }).join("");
+}
+
+function buildTable(groupName, items, sectionClass) {
+  const sectionClassAttr = sectionClass ? ` class="${sectionClass}"` : '';
+  return `
+    <div class="section"${sectionClassAttr}>
+      <div class="section-header">${groupName}</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Exchange</th>
+            <th>Price</th>
+            <th>P&L / ±%</th>
+            <th class="input-cell">#</th>
+            <th class="input-cell">Entry</th>
+            <th class="input-cell">Target</th>
+            <th class="input-cell">Stop</th>
+            <th>Zone</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>${buildRows(items, sectionClass)}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderSections() {
+  const container = document.getElementById("sections");
+  let html = "";
+  for (const [groupName, groupData] of Object.entries(WATCHLIST)) {
+    if (groupName === "🏠 Portfolio Holdings") {
+      html += buildTable("🏠 Portfolio Holdings", groupData["Owned Positions"], "section-owned");
+    } else if (groupName === "Pre-IPO Watch") {
+      html += buildTable("🔴 Pre-IPO Watch", groupData["Pre-IPO"]);
+    } else {
+      for (const [subName, items] of Object.entries(groupData)) {
+        const label = subName ? `${subName}` : groupName;
+        html += buildTable(label, items);
+      }
+    }
+  }
+  container.innerHTML = html;
+}
+
+// ─── Save Entry ────────────────────────────────────────────────────────────────
+function saveEntry(ticker, field, value) {
+  const stored = loadEntries();
+  if (!stored[ticker]) stored[ticker] = {};
+  if (field === 'shares') {
+    stored[ticker].shares = parseInt(value) || 0;
+  } else {
+    stored[ticker][field] = parseFloat(value) || null;
+  }
+  saveEntries(stored);
+  refreshUpside();
+  updatePortfolioBanner();
+}
+
+// ─── Portfolio Banner ──────────────────────────────────────────────────────────
+function updatePortfolioBanner() {
+  const stored = loadEntries();
+  const banner = document.getElementById("portfolio-banner");
+  const positions = Object.entries(stored).filter(([ticker, d]) => ticker && d.shares > 0 && d.entry > 0);
+  if (positions.length === 0) {
+    banner.style.display = "none";
+    return;
+  }
+  banner.style.display = "flex";
+  let totalInvested = 0;
+  let totalCurrent = 0;
+  positions.forEach(([ticker, data]) => {
+    const priceEl = document.querySelector(`[data-price="${ticker}"]`);
+    const price = priceEl ? parseFloat(priceEl.textContent.replace(/[^0-9.]/g,'')) : null;
+    if (price && price > 0 && price < 100000) {
+      totalCurrent += price * data.shares;
+    }
+    totalInvested += data.entry * data.shares;
+  });
+  const pnl = totalCurrent - totalInvested;
+  const ret = totalInvested > 0 ? (pnl / totalInvested * 100) : 0;
+  const sign = pnl >= 0 ? "+" : "";
+  document.getElementById("stat-invested").textContent = `$${totalInvested.toFixed(2)}`;
+  document.getElementById("stat-current").textContent = totalCurrent > 0 ? `$${totalCurrent.toFixed(2)}` : "—";
+  const pnlEl = document.getElementById("stat-pnl");
+  pnlEl.textContent = `${sign}$${pnl.toFixed(2)}`;
+  pnlEl.className = `value ${pnl >= 0 ? 'pos' : 'neg'}`;
+  const retEl = document.getElementById("stat-return");
+  retEl.textContent = `${sign}${ret.toFixed(2)}%`;
+  retEl.className = `value ${ret >= 0 ? 'pos' : 'neg'}`;
+}
+
+// ─── Price Fetching ────────────────────────────────────────────────────────────
+async function fetchPrice(ticker) {
+  try {
+    const proxyUrl = `http://localhost:3456/price?ticker=${ticker}`;
+    const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json || json.price === null) return null;
+    return {
+      price: json.price,
+      change: json.change ?? 0,
+      changePercent: json.changePercent ?? 0,
+      currency: json.currency ?? 'USD'
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function refreshPrices() {
+  const btn = document.getElementById("refresh-btn");
+  const loading = document.getElementById("loading");
+  btn.disabled = true;
+  loading.style.display = "flex";
+
+  const tickers = [];
+  document.querySelectorAll("tr[data-ticker]").forEach(row => {
+    const t = row.dataset.ticker;
+    if (t) tickers.push(t);
+  });
+
+  const prices = {};
+  await Promise.all(tickers.map(async t => {
+    prices[t] = await fetchPrice(t);
+    await new Promise(r => setTimeout(r, 120));
+  }));
+
+  for (const [ticker, data] of Object.entries(prices)) {
+    const priceEl = document.querySelector(`[data-price="${ticker}"]`);
+    const pnlEl = document.querySelector(`[data-pnl="${ticker}"]`);
+    const upsideEl = document.querySelector(`[data-upside="${ticker}"]`);
+    if (priceEl) {
+      if (data) {
+        const sign = data.change >= 0 ? "+" : "";
+        const cls = data.change > 0 ? "up" : data.change < 0 ? "down" : "flat";
+        priceEl.textContent = `${data.price.toFixed(2)}`;
+        priceEl.className = `price ${cls}`;
+        priceEl.title = `${sign}${data.change.toFixed(2)} (${sign}${data.changePercent.toFixed(2)}%)`;
+      } else {
+        priceEl.textContent = "—";
+        priceEl.className = "price flat";
+      }
+    }
+    // P&L cell
+    if (pnlEl) {
+      const stored = loadEntries();
+      const d = stored[ticker];
+      if (d && d.shares > 0 && d.entry > 0 && data && data.price > 0) {
+        const cost = d.entry * d.shares;
+        const current = data.price * d.shares;
+        const pnl = current - cost;
+        const retPct = (pnl / cost * 100);
+        const sign = pnl >= 0 ? "+" : "";
+        pnlEl.textContent = `${sign}$${pnl.toFixed(0)} (${sign}${retPct.toFixed(1)}%)`;
+        pnlEl.className = `pnl ${pnl >= 0 ? 'pos' : 'neg'}`;
+      } else if (data) {
+        // Show daily change for non-owned positions
+        const sign = data.change >= 0 ? "+" : "";
+        pnlEl.textContent = `${sign}${data.changePercent.toFixed(2)}%`;
+        pnlEl.className = `pnl ${data.change >= 0 ? 'pos' : 'neg'}`;
+      } else {
+        pnlEl.textContent = "—";
+        pnlEl.className = "pnl neu";
+      }
+    }
+    if (upsideEl && data) {
+      const stored = loadEntries();
+      if (stored[ticker]?.target) {
+        const upside = ((stored[ticker].target - data.price) / data.price * 100);
+        upsideEl.textContent = `${upside >= 0 ? "+" : ""}${upside.toFixed(1)}%`;
+        upsideEl.className = `upside ${upside >= 0 ? "pos" : "neg"}`;
+      } else if (stored[ticker]?.entry) {
+        const gain = ((data.price - stored[ticker].entry) / stored[ticker].entry * 100);
+        upsideEl.textContent = `${gain >= 0 ? "+" : ""}${gain.toFixed(1)}%`;
+        upsideEl.className = `upside ${gain >= 0 ? "pos" : "neg"}`;
+      }
+    }
+  }
+
+  const now = new Date().toLocaleTimeString();
+  document.getElementById("last-updated").textContent = `Last updated: ${now} | Research: Entry Points Research (2026-06-14)`;
+  updatePortfolioBanner();
+  btn.disabled = false;
+  loading.style.display = "none";
+  showToast("Prices refreshed");
+}
+
+function refreshUpside() {
+  document.querySelectorAll("tr[data-ticker]").forEach(row => {
+    const ticker = row.dataset.ticker;
+    if (!ticker) return;
+    const priceEl = document.querySelector(`[data-price="${ticker}"]`);
+    const upsideEl = document.querySelector(`[data-upside="${ticker}"]`);
+    if (!priceEl || !upsideEl) return;
+    const price = parseFloat(priceEl.textContent);
+    if (isNaN(price)) return;
+    const stored = loadEntries();
+    if (stored[ticker]?.target) {
+      const upside = ((stored[ticker].target - price) / price * 100);
+      upsideEl.textContent = `${upside >= 0 ? "+" : ""}${upside.toFixed(1)}%`;
+      upsideEl.className = `upside ${upside >= 0 ? "pos" : "neg"}`;
+    } else if (stored[ticker]?.entry) {
+      const gain = ((price - stored[ticker].entry) / stored[ticker].entry * 100);
+      upsideEl.textContent = `${gain >= 0 ? "+" : ""}${gain.toFixed(1)}%`;
+      upsideEl.className = `upside ${gain >= 0 ? "pos" : "neg"}`;
+    }
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+// Pre-populate Nicolas's positions (one-time seed if localStorage is empty)
+(function seedPositions() {
+  const existing = loadEntries();
+  const seeds = {
+    "REA":    { shares: 3,  entry: 17.47, target: null,  stop: null  },
+    "GILT":   { shares: 1,  entry: 15.01, target: 18.50, stop: 12.50 },
+    "DRS":    { shares: 1,  entry: 48.53, target: null,  stop: 43.00 },
+  };
+  for (const [ticker, data] of Object.entries(seeds)) {
+    if (!existing[ticker]) {
+      existing[ticker] = data;
+    }
+  }
+  saveEntries(existing);
+})();
+
+renderSections();
+refreshPrices();
+</script>
+</body>
+</html>
